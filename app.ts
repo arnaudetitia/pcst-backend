@@ -165,6 +165,28 @@ export class App {
         res.status(500).json({ error: "Erreur serveur" });
       }
     });
+
+    this.app.get("/parties/:idPartie", async (req, res) => {
+      try {
+        const idPartie = Number.parseInt(req.params.idPartie);
+        const questionsPartie =
+          await this.partiesController.getPartieById(idPartie);
+        res.json(
+          questionsPartie.map((question) => {
+            return {
+              ...question,
+              bonneReponse: Number.parseInt(question.bonne_reponse),
+              reponses: question.reponses.map((r: string) =>
+                Number.parseInt(r),
+              ),
+            };
+          }),
+        );
+      } catch (error) {
+        console.error("Erreur lors de la récupération des parties:", error);
+        res.status(500).json({ error: "Erreur serveur" });
+      }
+    });
   }
 
   public mapQuestion(question: any) {
